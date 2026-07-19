@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local Issues Strategy Tool</title>
+<link rel="stylesheet" href="css/styles.css">
+<!-- SheetJS for XLSX read/write. Optional: the app falls back to CSV if it fails to load. -->
+<script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+<div id="boot-banner" class="boot-banner" style="display:none"></div>
+<script>
+/* Boot guard: if the app's own JS fails to load or throws, say so visibly
+   instead of leaving dead buttons. */
+(function () {
+  function banner(msg) {
+    var el = document.getElementById("boot-banner");
+    if (el) { el.style.display = "block"; el.innerHTML = msg; }
+  }
+  window.__bootBanner = banner;
+  window.addEventListener("error", function (e) {
+    if (e.filename && /\/js\//.test(e.filename)) {
+      banner("<b>App error:</b> " + (e.message || "script error") + " <code>(" +
+        e.filename.split("/").pop() + ":" + e.lineno + ")</code> — please report this.");
+    }
+  });
+  window.addEventListener("load", function () {
+    setTimeout(function () {
+      if (!window.__APP_BOOTED) {
+        banner("<b>The app's JavaScript files did not load.</b> " +
+          "Make sure the <code>js/</code> and <code>css/</code> folders sit next to <code>index.html</code> " +
+          "(if you downloaded a zip, extract it fully first — don't open the file from inside the zip), " +
+          "then reload. If you deployed to GitHub Pages, the folders must be committed alongside index.html.");
+      }
+    }, 300);
+  });
+})();
+</script>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">◧</span>
+    <span>Local Issues Strategy Tool</span>
+    <span class="brand-sub">segment-based strategic analysis</span>
+  </div>
+  <div class="topbar-actions">
+    <button id="btn-settings" class="btn ghost">⚙ Settings</button>
+  </div>
+</header>
+
+<main id="app"><!-- rendered by js/app.js --></main>
+
+<footer class="footer">
+  <p><strong>Caveats (read before using outputs):</strong> posting salience ≠ population salience; segment prevalence is inferred from national geography, not measured locally; attribution requires verification; persuasion-only scope — no immigration/identity content, no demobilisation targeting.</p>
+  <p>All data stays in your browser (IndexedDB). API calls go directly from your browser to the Anthropic API using your own key.</p>
+</footer>
+
+<!-- Settings modal -->
+<div id="modal-settings" class="modal hidden">
+  <div class="modal-box">
+    <h2>Settings</h2>
+    <label class="field">
+      <span>Anthropic API key</span>
+      <input id="set-apikey" type="password" placeholder="sk-ant-..." autocomplete="off">
+      <small>Sent directly from your browser to api.anthropic.com. Never sent anywhere else.</small>
+    </label>
+    <label class="check"><input id="set-remember" type="checkbox"> Remember key in this browser (localStorage). Untick to keep it for this tab session only.</label>
+    <div class="field-row">
+      <label class="field">
+        <span>Classification model (Stage 1)</span>
+        <select id="set-model1">
+          <option value="claude-haiku-4-5">claude-haiku-4-5 (default, cheap)</option>
+          <option value="claude-sonnet-4-6">claude-sonnet-4-6 (higher-stakes runs)</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Creative model (Stage 2)</span>
+        <select id="set-model2">
+          <option value="claude-sonnet-4-6">claude-sonnet-4-6 (default)</option>
+          <option value="claude-haiku-4-5">claude-haiku-4-5 (cheaper, lower quality)</option>
+        </select>
+      </label>
+    </div>
+    <div class="field-row">
+      <label class="field">
+        <span>Parallel requests</span>
+        <select id="set-concurrency">
+          <option>2</option><option selected>4</option><option>6</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Spend cap per run (£)</span>
+        <input id="set-cap" type="number" min="0" step="1" value="25">
+      </label>
+    </div>
+    <div class="modal-actions">
+      <button id="btn-settings-save" class="btn primary">Save</button>
+      <button id="btn-settings-close" class="btn ghost">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/framework.js"></script>
+<script src="js/csv.js"></script>
+<script src="js/pii.js"></script>
+<script src="js/store.js"></script>
+<script src="js/api.js"></script>
+<script src="js/pipeline.js"></script>
+<script src="js/matrix.js"></script>
+<script src="js/export.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
